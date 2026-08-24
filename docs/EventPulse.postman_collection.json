@@ -1,0 +1,241 @@
+{
+  "info": {
+    "_postman_id": "e1a2b3c4-0000-4000-8000-eventpulse01",
+    "name": "EventPulse API",
+    "description": "Postman collection for the EventPulse event management backend.\n\n1. Set the `baseUrl` variable (default http://localhost:5000).\n2. Run AUTH > login - the token is saved automatically.\n3. Use EVENTS > create with an admin account to get {{adminToken}} set.\n\nDemo accounts after running `npm run seed`:\n  Admin:    admin@eventpulse.com / Password123\n  Attendee: sara@example.com   / Password123",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "eventId", "value": "", "type": "string" },
+    { "key": "registrationId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "AUTH",
+      "item": [
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sara Hassan\",\n  \"email\": \"sara@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.token) {",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "  if (body.data && body.data.role === 'admin') {",
+                  "    pm.collectionVariables.set('adminToken', body.token);",
+                  "  }",
+                  "  pm.test('token saved', () => pm.expect(body.token).to.be.a('string'));",
+                  "} else {",
+                  "  pm.test('login failed: ' + (body.message || ''), () => pm.response.code === 200);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@eventpulse.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Logs in and saves the returned JWT automatically:\n- attendee tokens go to {{token}}\n- admin tokens also go to {{adminToken}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "EVENTS",
+      "item": [
+        {
+          "name": "list events",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/events?page=1&limit=10&sortBy=date&order=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "sortBy", "value": "date" },
+                { "key": "order", "value": "asc" },
+                { "key": "category", "value": "Music", "disabled": true },
+                { "key": "city", "value": "Cairo", "disabled": true },
+                { "key": "startDate", "value": "2026-09-01", "disabled": true },
+                { "key": "endDate", "value": "2026-12-31", "disabled": true },
+                { "key": "search", "value": "jazz", "disabled": true }
+              ]
+            },
+            "description": "Public list with filtering, text search, sorting and pagination."
+          }
+        },
+        {
+          "name": "get one event",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{eventId}}"
+          }
+        },
+        {
+          "name": "create event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data._id) {",
+                  "  pm.collectionVariables.set('eventId', body.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cairo Tech Summit 2026\",\n  \"description\": \"A full-day conference about web development, cloud and AI.\",\n  \"category\": \"PASTE_A_CATEGORY_ID\",\n  \"date\": \"2026-12-01T18:00:00.000Z\",\n  \"city\": \"Cairo\",\n  \"venue\": \"Egypt International Exhibition Center\",\n  \"capacity\": 300\n}"
+            },
+            "url": "{{baseUrl}}/api/events",
+            "description": "Admin only. The category must be an existing Category ObjectId - copy one from the database or from a seeded event response, then save the created id to {{eventId}} automatically."
+          }
+        },
+        {
+          "name": "update event",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Giza\",\n  \"capacity\": 350\n}"
+            },
+            "url": "{{baseUrl}}/api/events/{{eventId}}",
+            "description": "Admin only. Only the fields you send are updated."
+          }
+        },
+        {
+          "name": "delete event",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/events/{{eventId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "REGISTRATIONS",
+      "item": [
+        {
+          "name": "register for event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data._id) {",
+                  "  pm.collectionVariables.set('registrationId', body.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/registrations"
+          }
+        },
+        {
+          "name": "my registrations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/registrations/my"
+          }
+        },
+        {
+          "name": "cancel registration",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/registrations/{{registrationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ANNOUNCEMENTS",
+      "item": [
+        {
+          "name": "create announcement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"text\": \"Doors open at 9:00 AM. Please bring your student ID.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/announcements",
+            "description": "Admin only. Saves the message and broadcasts it live over Socket.io to the event room (clients emit 'join-event' with the eventId)."
+          }
+        },
+        {
+          "name": "announcement history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/announcements/{{eventId}}",
+            "description": "Public. Returns past announcements oldest -> newest with sender info."
+          }
+        }
+      ]
+    }
+  ]
+}
