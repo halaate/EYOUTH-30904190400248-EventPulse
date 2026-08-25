@@ -1,6 +1,3 @@
-/**
- * Integration tests: event CRUD, admin protection, validation.
- */
 const request = require('supertest');
 const app = require('../src/app');
 const {
@@ -42,7 +39,7 @@ describe('POST /api/events', () => {
     expect(res.status).toBe(201);
     expect(res.body.data.title).toBe('Integration Event');
     expect(String(res.body.data.organizer)).toBe(String(admin._id));
-    expect(res.body.data.category.name).toMatch(/TestCategory/); // populated
+    expect(res.body.data.category.name).toMatch(/TestCategory/); 
   });
 
   test('attendees are not allowed to create events (403)', async () => {
@@ -118,7 +115,7 @@ describe('PATCH /api/events/:id', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.city).toBe('Alexandria');
-    expect(res.body.data.title).toBe(event.title); // untouched
+    expect(res.body.data.title).toBe(event.title);
   });
 
   test('invalid values in body are rejected with 422', async () => {

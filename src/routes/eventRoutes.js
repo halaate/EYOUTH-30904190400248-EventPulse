@@ -1,7 +1,3 @@
-/**
- * Event routes with request validation.
- * GET routes are public, writes require an authenticated admin.
- */
 const router = require('express').Router();
 const { body, param } = require('express-validator');
 const eventController = require('../controllers/eventController');
@@ -9,7 +5,7 @@ const requireAuth = require('../middleware/requireAuth');
 const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
 
-// rules for creating an event (all fields required)
+
 const createEventRules = [
   body('title').trim().notEmpty().withMessage('Title is required'),
   body('description').trim().notEmpty().withMessage('Description is required'),
@@ -26,8 +22,6 @@ const createEventRules = [
     .isFloat({ gt: 0 }).withMessage('Capacity must be a positive number'),
 ];
 
-// rules for updating: :id must be valid, body fields are optional
-// but if they ARE provided they must be valid too
 const updateEventRules = [
   param('id').isMongoId().withMessage('Invalid event id'),
   body('title').optional().trim().notEmpty().withMessage('Title cannot be empty'),

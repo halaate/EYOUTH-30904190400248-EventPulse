@@ -1,8 +1,3 @@
-/**
- * Event model.
- * category -> Category document
- * organizer -> the admin User who created the event
- */
 const mongoose = require('mongoose');
 
 const eventSchema = new mongoose.Schema(

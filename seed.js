@@ -1,14 +1,3 @@
-/**
- * Seed script for EventPulse.
- *
- * Wipes the database and inserts fresh sample data:
- * users (admin + attendees), categories, events, registrations
- * and a few announcements.
- *
- * Run with:  npm run seed
- *
- * All accounts are fake demo identities.
- */
 require('dotenv').config();
 
 const { connectDB } = require('./src/config/db');
@@ -23,7 +12,7 @@ async function seed() {
   await connectDB();
   console.log('Clearing old data...');
 
-  // Order matters: registrations/messages reference events, which reference users/categories
+
   await Promise.all([
     Registration.deleteMany({}),
     Message.deleteMany({}),
@@ -33,7 +22,7 @@ async function seed() {
   ]);
 
   console.log('Inserting users...');
-  // create() runs one by one so the password hashing hook executes
+
   const createdUsers = {};
   for (const userData of users) {
     const user = await User.create(userData);
@@ -70,8 +59,6 @@ async function seed() {
     { event: summit._id, attendee: sara._id },
     { event: summit._id, attendee: omar._id },
     { event: pitchNight._id, attendee: lina._id },
-    // The workshop has capacity 2 -> these two fill it completely,
-    // so you can demo the "event is full" rejection easily.
     { event: workshop._id, attendee: omar._id },
     { event: workshop._id, attendee: sara._id },
   ]);

@@ -1,8 +1,3 @@
-/**
- * Signs a JWT for a user.
- *
- * The payload contains just enough to identify the user and their role.
- */
 const jwt = require('jsonwebtoken');
 
 function generateToken(user) {

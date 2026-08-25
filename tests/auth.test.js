@@ -1,6 +1,3 @@
-/**
- * Integration tests: register, login and authentication behavior.
- */
 const request = require('supertest');
 const app = require('../src/app');
 const jwt = require('jsonwebtoken');
@@ -22,11 +19,11 @@ describe('POST /api/auth/register', () => {
     expect(res.body.token).toBeTruthy();
     expect(res.body.data.role).toBe('attendee');
     expect(res.body.data.email).toBe('new@example.com');
-    // the raw or hashed password must never be returned
+  
     expect(res.body.data.password).toBeUndefined();
 
     const saved = await User.findOne({ email: 'new@example.com' }).select('+password');
-    expect(saved.password).not.toBe('secret123'); // it was hashed
+    expect(saved.password).not.toBe('secret123'); 
   });
 
   test('rejects duplicate emails with 409', async () => {
@@ -52,7 +49,6 @@ describe('POST /api/auth/login', () => {
     expect(res.body.token).toBeTruthy();
     expect(res.body.data.email).toBe('login@example.com');
 
-    // the token payload identifies the user and their role
     const payload = jwt.decode(res.body.token);
     expect(payload.id).toBe(String(res.body.data._id));
     expect(payload.role).toBe('attendee');
@@ -108,7 +104,7 @@ describe('authentication middleware behavior', () => {
     const expired = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: '-10s' } // already expired
+      { expiresIn: '-10s' } 
     );
 
     const res = await request(app)

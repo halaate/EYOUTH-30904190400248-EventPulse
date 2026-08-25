@@ -1,10 +1,3 @@
-/**
- * Swagger / OpenAPI documentation for EventPulse.
- *
- * Served at /api-docs by swagger-ui-express (see src/app.js).
- * Every protected endpoint accepts "Bearer <token>" via the
- * Authorize button in the UI.
- */
 const swaggerDefinition = {
   openapi: '3.0.0',
   info: {
@@ -120,7 +113,6 @@ const swaggerDefinition = {
   security: [{ bearerAuth: [] }],
 };
 
-// small helpers keep the path definitions below short
 const jsonBody = (schemaRef) => ({
   required: true,
   content: { 'application/json': { schema: { $ref: `#/components/schemas/${schemaRef}` } } },
@@ -145,7 +137,7 @@ const paths = {
     },
   },
 
-  // ----------------------------------------------------------------- auth
+
   '/api/auth/register': {
     post: {
       tags: ['Auth'],
@@ -173,7 +165,6 @@ const paths = {
     },
   },
 
-  // --------------------------------------------------------------- events
   '/api/events': {
     get: {
       tags: ['Events'],
@@ -262,7 +253,7 @@ const paths = {
     },
   },
 
-  // -------------------------------------------------------- registrations
+
   '/api/registrations': {
     post: {
       tags: ['Registrations'],
@@ -295,8 +286,6 @@ const paths = {
       },
     },
   },
-
-  // -------------------------------------------------------- announcements
   '/api/announcements': {
     post: {
       tags: ['Announcements'],

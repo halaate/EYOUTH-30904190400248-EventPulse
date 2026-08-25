@@ -1,9 +1,3 @@
-/**
- * Unit tests for the asyncHandler utility.
- * Covers both cases the rubric asks for:
- *   - success: the handler runs and its result flows through
- *   - failure: a rejected promise is forwarded to next(error)
- */
 const asyncHandler = require('../src/utils/asyncHandler');
 
 describe('asyncHandler', () => {
@@ -21,7 +15,7 @@ describe('asyncHandler', () => {
     expect(handler).toHaveBeenCalledWith(req, res, next);
     expect(req.touched).toBe(true);
     expect(res.statusCode).toBe(201);
-    expect(next).not.toHaveBeenCalled(); // no error -> next untouched
+    expect(next).not.toHaveBeenCalled(); 
   });
 
   test('forwards thrown/rejected errors to next()', async () => {
@@ -34,6 +28,6 @@ describe('asyncHandler', () => {
     await asyncHandler(handler)({}, {}, next);
 
     expect(next).toHaveBeenCalledTimes(1);
-    expect(next).toHaveBeenCalledWith(failure); // same error object forwarded
+    expect(next).toHaveBeenCalledWith(failure);
   });
 });

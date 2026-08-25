@@ -1,7 +1,3 @@
-/**
- * Announcement routes with request validation.
- * POST is admin-only; history is public.
- */
 const router = require('express').Router();
 const { body, param } = require('express-validator');
 const announcementController = require('../controllers/announcementController');

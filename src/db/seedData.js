@@ -1,18 +1,6 @@
-/**
- * Sample data for the EventPulse database.
- *
- * All identities here are FAKE sample accounts for demo purposes only.
- *
- * Dates are generated relative to "now" so the seed always produces
- * upcoming events no matter when it is run.
- */
-
-const day = 24 * 60 * 60 * 1000; // one day in milliseconds
+const day = 24 * 60 * 60 * 1000; 
 const daysFromNow = (days) => new Date(Date.now() + days * day);
 
-// ---------------------------------------------------------------------------
-// Users (password is the plain text - the User model hashes it automatically)
-// ---------------------------------------------------------------------------
 const users = [
   { name: 'EventPulse Admin', email: 'admin@eventpulse.com', password: 'Password123', role: 'admin' },
   { name: 'Sara Hassan', email: 'sara@example.com', password: 'Password123', role: 'attendee' },
@@ -21,9 +9,6 @@ const users = [
   { name: 'Youssef Tarek', email: 'youssef@example.com', password: 'Password123', role: 'attendee' },
 ];
 
-// ---------------------------------------------------------------------------
-// Categories
-// ---------------------------------------------------------------------------
 const categories = [
   { name: 'Technology', description: 'Conferences, workshops and hackathons.' },
   { name: 'Music', description: 'Concerts and live music events.' },
@@ -31,7 +16,7 @@ const categories = [
   { name: 'Art', description: 'Exhibitions and creative workshops.' },
 ];
 
-// Events are built AFTER seeding users/categories, because they need real ids.
+
 function buildEvents(categoryIds, adminId) {
   return [
     {

@@ -1,8 +1,3 @@
-/**
- * Entry point: loads env vars, connects to MongoDB,
- * wraps the Express app in an HTTP server (needed by Socket.io)
- * and starts listening.
- */
 require('dotenv').config();
 
 const http = require('http');
@@ -16,7 +11,6 @@ async function start() {
   await connectDB();
 
   const server = http.createServer(app);
-  // attach Socket.io to the same HTTP server (shares the port with Express)
   initSocket(server);
 
   server.listen(PORT, () => {

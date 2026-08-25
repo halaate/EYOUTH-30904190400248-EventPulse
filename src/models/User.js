@@ -1,8 +1,3 @@
-/**
- * User model.
- * Roles are limited to "attendee" and "admin".
- * The password is hashed before saving and hidden from normal queries.
- */
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
@@ -24,7 +19,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
-      // never returned by default when querying users
+      
       select: false,
     },
     role: {
@@ -36,8 +31,7 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Hash the password with bcrypt whenever it is created or changed.
-// (async hook without a "next" callback - the mongoose 9 style)
+
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
 
@@ -45,7 +39,7 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Helper used at login time to compare a plain password with the hash
+
 userSchema.methods.comparePassword = function (plainPassword) {
   return bcrypt.compare(plainPassword, this.password);
 };

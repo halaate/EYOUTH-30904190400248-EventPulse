@@ -1,14 +1,10 @@
-/**
- * Registration routes with request validation.
- * All of them require authentication.
- */
 const router = require('express').Router();
 const { body, param } = require('express-validator');
 const registrationController = require('../controllers/registrationController');
 const requireAuth = require('../middleware/requireAuth');
 const validate = require('../middleware/validate');
 
-router.use(requireAuth); // every registration route needs a logged-in user
+router.use(requireAuth); 
 
 const createRegistrationRules = [
   body('eventId')

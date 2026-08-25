@@ -1,6 +1,3 @@
-/**
- * Category model (e.g. "Music", "Technology").
- */
 const mongoose = require('mongoose');
 
 const categorySchema = new mongoose.Schema(

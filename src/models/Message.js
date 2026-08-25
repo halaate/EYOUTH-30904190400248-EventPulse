@@ -1,6 +1,3 @@
-/**
- * Message model - used for event announcements sent by admins.
- */
 const mongoose = require('mongoose');
 
 const messageSchema = new mongoose.Schema(
@@ -24,7 +21,6 @@ const messageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// fast lookup of all announcements for one event, oldest first
 messageSchema.index({ event: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Message', messageSchema);

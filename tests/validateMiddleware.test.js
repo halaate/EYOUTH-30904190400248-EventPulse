@@ -1,12 +1,6 @@
-/**
- * Unit tests for the reusable validation middleware.
- * The chains are executed manually against a fake request,
- * then we check what validate() does with the result.
- */
 const { body } = require('express-validator');
 const validate = require('../src/middleware/validate');
 
-// helper: run a chain of rules against req, then call the middleware
 function run(chain, req) {
   return Promise.all(chain.map((rule) => rule.run(req)));
 }

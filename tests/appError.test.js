@@ -1,6 +1,3 @@
-/**
- * Unit tests for the AppError utility.
- */
 const AppError = require('../src/utils/AppError');
 
 describe('AppError', () => {

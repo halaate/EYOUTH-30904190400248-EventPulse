@@ -1,10 +1,3 @@
-/**
- * Role-based authorization. Use AFTER requireAuth.
- *
- * Usage:
- *   router.post('/', requireAuth, requireRole('admin'), controller.create)
- *   router.post('/', requireAuth, requireRole('admin', 'attendee'), ...)
- */
 const AppError = require('../utils/AppError');
 
 module.exports = (...allowedRoles) => (req, res, next) => {

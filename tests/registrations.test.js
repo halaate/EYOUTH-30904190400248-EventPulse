@@ -1,7 +1,3 @@
-/**
- * Integration tests: registrations, duplicates, capacity, ownership.
- * Includes a model-level test proving the unique compound index works.
- */
 const request = require('supertest');
 const app = require('../src/app');
 const Registration = require('../src/models/Registration');
@@ -53,7 +49,7 @@ describe('POST /api/registrations', () => {
     const event = await createEvent();
 
     await Registration.create({ event: event._id, attendee: user._id });
-    // make sure the index exists before asserting the rejection
+
     await Registration.syncIndexes();
 
     await expect(
@@ -66,14 +62,14 @@ describe('POST /api/registrations', () => {
     const second = await createAttendee('second@test.com');
     const event = await createEvent({ capacity: 1 });
 
-    await registerFor(event, first); // fills the single seat
+    await registerFor(event, first); 
     const res = await registerFor(event, second);
 
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/full/i);
 
     const count = await Registration.countDocuments({ event: event._id });
-    expect(count).toBe(1); // capacity was never exceeded
+    expect(count).toBe(1); 
   });
 
   test('invalid eventId fails validation with 422', async () => {
@@ -114,12 +110,12 @@ describe('GET /api/registrations/my', () => {
 
     await registerFor(eventA, mine);
     await registerFor(eventB, mine);
-    await registerFor(eventA, other); // belongs to someone else
+    await registerFor(eventA, other); 
 
     const res = await request(app).get('/api/registrations/my').set(authHeader(mine));
 
     expect(res.status).toBe(200);
-    expect(res.body.total).toBe(2); // not 3 - other's registration is hidden
+    expect(res.body.total).toBe(2); 
     expect(res.body.data.every((r) => typeof r.event === 'object')).toBe(true);
     expect(res.body.data.map((r) => r.event.title).sort()).toEqual(['Event A', 'Event B']);
   });
@@ -163,7 +159,6 @@ describe('DELETE /api/registrations/:id', () => {
       .set(authHeader(attacker));
 
     expect(res.status).toBe(403);
-    // the registration still exists
     expect(await Registration.findById(id)).not.toBeNull();
   });
 
@@ -188,12 +183,12 @@ describe('DELETE /api/registrations/:id', () => {
     const event = await createEvent({ capacity: 1 });
 
     const seat = await registerFor(event, first);
-    expect((await registerFor(event, waiting)).status).toBe(409); // full
+    expect((await registerFor(event, waiting)).status).toBe(409); 
 
     await request(app)
       .delete(`/api/registrations/${seat.body.data._id}`)
       .set(authHeader(first));
 
-    expect((await registerFor(event, waiting)).status).toBe(201); // seat freed
+    expect((await registerFor(event, waiting)).status).toBe(201);
   });
 });

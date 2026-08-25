@@ -1,10 +1,3 @@
-/**
- * Shared helpers for the test suite.
- *
- * Tests use their own database (eventpulse_test) so the real
- * seeded data in eventpulse is never touched. Set TEST_MONGO_URI
- * in .env to point somewhere else if needed.
- */
 require('dotenv').config();
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key-for-jest';
@@ -24,7 +17,7 @@ async function connectTestDB() {
   }
 }
 
-// remove every document between tests, so each test starts clean
+
 async function clearDB() {
   const collections = await mongoose.connection.db.collections();
   await Promise.all(collections.map((c) => c.deleteMany({})));
@@ -34,11 +27,7 @@ async function closeDB() {
   await mongoose.disconnect();
 }
 
-// ---------------------------------------------------------------------------
-// factories - quick ways to create the data a test needs.
-// Emails and category names get a unique suffix so calling a factory
-// twice (even inside one test) can never collide on unique indexes.
-// ---------------------------------------------------------------------------
+
 
 let factoryCounter = 0;
 const unique = (prefix) => `${prefix}-${Date.now()}-${++factoryCounter}`;
